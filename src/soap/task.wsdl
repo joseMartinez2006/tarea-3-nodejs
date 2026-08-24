@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions
+  name="TaskService"
+  targetNamespace="http://example.com/tasks"
+  xmlns="http://schemas.xmlsoap.org/wsdl/"
+  xmlns:tns="http://example.com/tasks"
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://example.com/tasks">
+
+      <xsd:complexType name="Task">
+        <xsd:sequence>
+          <xsd:element name="id" type="xsd:int"/>
+          <xsd:element name="title" type="xsd:string"/>
+          <xsd:element name="completed" type="xsd:boolean"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="TaskList">
+        <xsd:sequence>
+          <xsd:element
+            name="task"
+            type="tns:Task"
+            minOccurs="0"
+            maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+    </xsd:schema>
+  </types>
+
+  <message name="GetTasksRequest"/>
+
+  <message name="GetTasksResponse">
+    <part name="tasks" type="tns:TaskList"/>
+  </message>
+
+  <message name="AddTaskRequest">
+    <part name="title" type="xsd:string"/>
+  </message>
+
+  <message name="AddTaskResponse">
+    <part name="task" type="tns:Task"/>
+  </message>
+
+  <portType name="TaskPortType">
+
+    <operation name="GetTasks">
+      <input message="tns:GetTasksRequest"/>
+      <output message="tns:GetTasksResponse"/>
+    </operation>
+
+    <operation name="AddTask">
+      <input message="tns:AddTaskRequest"/>
+      <output message="tns:AddTaskResponse"/>
+    </operation>
+
+  </portType>
+
+  <binding name="TaskBinding" type="tns:TaskPortType">
+
+    <soap:binding
+      style="rpc"
+      transport="http://schemas.xmlsoap.org/soap/http"/>
+
+    <operation name="GetTasks">
+      <soap:operation soapAction="GetTasks"/>
+      <input>
+        <soap:body use="literal" namespace="http://example.com/tasks"/>
+      </input>
+      <output>
+        <soap:body use="literal" namespace="http://example.com/tasks"/>
+      </output>
+    </operation>
+
+    <operation name="AddTask">
+      <soap:operation soapAction="AddTask"/>
+      <input>
+        <soap:body use="literal" namespace="http://example.com/tasks"/>
+      </input>
+      <output>
+        <soap:body use="literal" namespace="http://example.com/tasks"/>
+      </output>
+    </operation>
+
+  </binding>
+
+  <service name="TaskService">
+    <port name="TaskPort" binding="tns:TaskBinding">
+      <soap:address location="http://localhost:3000/soap"/>
+    </port>
+  </service>
+
+</definitions>
